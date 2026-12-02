@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: sespe-agent
+
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY}
+      chat:
+        options:
+          model: deepseek-chat
+          temperature: 0.0
+
+  jackson:
+    default-property-inclusion: non_null
+
+sespe:
+  agent:
+    dialect: oracle
+    schema-prefix: SESPEFRONT
+    max-retries: 2
+    examples-path: classpath:examples.yaml
+    schema-path: classpath:schema.yaml
+    semantic-path: classpath:semantic_layer.yaml
+    rules-path: classpath:business_rules.yaml
+
+logging:
+  level:
+    mz.gov.sespe.agent: INFO
+    org.springframework.ai: INFO

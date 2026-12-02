@@ -1,0 +1,21 @@
+# ─────────────────────────────────────────────────────────────
+# FEW-SHOT EXAMPLES — SESPE
+# Estes exemplos são injetados no prompt quando a intenção coincide.
+# Cada exemplo segue o formato obrigatório:
+#   ```sql ... ``` + EXPLICAÇÃO + AVISOS
+# ─────────────────────────────────────────────────────────────
+
+examples:
+  # ═══════════════════════════════════════════════════════════
+  # SELECT — Casos comuns
+  # ═══════════════════════════════════════════════════════════
+
+  - intent: SELECT
+    question: "Lista os 10 pagamentos de maior valor."
+    answer: |
+      ```sql
+      SELECT p."ID", p."AMOUNT", p."STATUS", p."CREATION_DATE"
+      FROM "SESPEFRONT"."PAYMENT" p
+      WHERE p."ACTIVE" = 1
+      ORDER BY p."AMOUNT" DESC
+      FETCH FIRST 10 ROWS ONLY;

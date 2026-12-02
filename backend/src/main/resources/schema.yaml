@@ -1,0 +1,124 @@
+dialect: oracle
+schema: SESPEFRONT
+
+tables:
+  - name: PAYMENT
+    description: "Pagamentos efetuados no sistema."
+    synonyms: [pagamento, pagamentos, transacao, transação]
+    columns:
+      - {name: ID, type: NUMBER, pk: true}
+      - {name: AMOUNT, type: NUMBER}
+      - {name: STATUS, type: VARCHAR2}
+      - {name: TRANSACTION_REFERENCE, type: VARCHAR2}
+      - {name: REFERENCE_IDENTIFIER, type: VARCHAR2}
+      - {name: SERVICE_RATE_ID, type: NUMBER, fk: "SERVICE_RATE.ID"}
+      - {name: ACCESS_USER_ID, type: NUMBER, fk: "ACCESS_USER.ID"}
+      - {name: CREATION_DATE, type: TIMESTAMP}
+      - {name: ACTIVE, type: NUMBER, description: "1 = ativo, 0 = inativo"}
+      - {name: STATE, type: NUMBER}
+      - {name: CREATED_BY, type: NUMBER}
+      - {name: ACTIVATED_BY, type: NUMBER}
+      - {name: ACTIVATION_DATE, type: TIMESTAMP}
+      - {name: UPDATED_BY, type: NUMBER, nullable: true}
+      - {name: UPDATE_DATE, type: TIMESTAMP, nullable: true}
+    relationships:
+      - "N:1 → SERVICE_RATE (SERVICE_RATE_ID)"
+      - "N:1 → ACCESS_USER (ACCESS_USER_ID)"
+
+  - name: ACCESS_USER
+    description: "Utilizadores do sistema."
+    synonyms: [utilizador, utilizadores, user]
+    columns:
+      - {name: ID, type: NUMBER, pk: true}
+      - {name: USERNAME, type: VARCHAR2, uq: true}
+      - {name: FULLNAME, type: VARCHAR2}
+      - {name: EMAIL, type: VARCHAR2}
+      - {name: ORGANIC_UNIT_ID, type: NUMBER, fk: "ORGANIC_UNIT.ID"}
+      - {name: ACCESS_PROFILE_ID, type: NUMBER, fk: "ACCESS_PROFILE.ID"}
+      - {name: ENABLED, type: CHAR}
+      - {name: ACCOUNT_NON_LOCKED, type: CHAR}
+      - {name: ACTIVE, type: VARCHAR2}
+      - {name: STATE, type: VARCHAR2}
+      - {name: CREATED_BY, type: NUMBER}
+      - {name: CREATION_DATE, type: TIMESTAMP}
+      - {name: ACTIVATED_BY, type: NUMBER}
+      - {name: ACTIVATION_DATE, type: TIMESTAMP}
+      - {name: UPDATED_BY, type: NUMBER, nullable: true}
+      - {name: UPDATE_DATE, type: TIMESTAMP, nullable: true}
+    relationships:
+      - "N:1 → ORGANIC_UNIT (ORGANIC_UNIT_ID)"
+      - "N:1 → ACCESS_PROFILE (ACCESS_PROFILE_ID)"
+
+  - name: ORGANIC_UNIT
+    description: "Unidades orgânicas."
+    synonyms: [unidade organica, setor, departamento]
+    columns:
+      - {name: ID, type: NUMBER, pk: true}
+      - {name: CODE, type: VARCHAR2, uq: true, description: "Código da unidade orgânica (ex.: '41A001241')"}
+      - {name: DESCRIPTION, type: VARCHAR2}
+      - {name: ACTIVE, type: VARCHAR2}
+      - {name: STATE, type: VARCHAR2}
+      - {name: CREATED_BY, type: NUMBER}
+      - {name: CREATION_DATE, type: TIMESTAMP}
+      - {name: ACTIVATED_BY, type: NUMBER}
+      - {name: ACTIVATION_DATE, type: TIMESTAMP}
+      - {name: UPDATED_BY, type: NUMBER, nullable: true}
+      - {name: UPDATE_DATE, type: TIMESTAMP, nullable: true}
+    relationships: []
+
+  - name: SERVICE_RATE
+    description: "Tarifas por serviço e unidade orgânica."
+    synonyms: [taxa, tarifa, preco, preço]
+    columns:
+      - {name: ID, type: NUMBER, pk: true}
+      - {name: SERVICE_ID, type: NUMBER, fk: "SERVICE.ID"}
+      - {name: ORGANIC_UNIT_ID, type: NUMBER, fk: "ORGANIC_UNIT.ID"}
+      - {name: PRICE, type: NUMBER}
+      - {name: ACTIVE, type: NUMBER}
+      - {name: STATE, type: NUMBER}
+      - {name: CREATED_BY, type: NUMBER}
+      - {name: CREATION_DATE, type: TIMESTAMP}
+      - {name: ACTIVATED_BY, type: NUMBER}
+      - {name: ACTIVATION_DATE, type: TIMESTAMP}
+      - {name: UPDATED_BY, type: NUMBER, nullable: true}
+      - {name: UPDATE_DATE, type: TIMESTAMP, nullable: true}
+    relationships:
+      - "N:1 → SERVICE (SERVICE_ID)"
+      - "N:1 → ORGANIC_UNIT (ORGANIC_UNIT_ID)"
+
+  - name: SERVICE
+    description: "Serviços/taxas disponíveis."
+    synonyms: [servico, serviço, licenca, licença]
+    columns:
+      - {name: ID, type: NUMBER, pk: true}
+      - {name: CODE, type: VARCHAR2, uq: true}
+      - {name: DESCRIPTION, type: VARCHAR2}
+      - {name: ACTIVE, type: NUMBER}
+      - {name: STATE, type: NUMBER}
+      - {name: CREATED_BY, type: NUMBER}
+      - {name: CREATION_DATE, type: TIMESTAMP}
+      - {name: ACTIVATED_BY, type: NUMBER}
+      - {name: ACTIVATION_DATE, type: TIMESTAMP}
+      - {name: UPDATED_BY, type: NUMBER, nullable: true}
+      - {name: UPDATE_DATE, type: TIMESTAMP, nullable: true}
+    relationships: []
+
+  - name: SERVICE_RATE_CONFORMANCE
+    description: "Estado de conformidade da parametrização de uma taxa (SERVICE_RATE)."
+    synonyms: [conformidade, estado conformidade, conformidade taxa]
+    columns:
+      - {name: ID, type: NUMBER, pk: true}
+      - {name: UUID, type: VARCHAR2, uq: true}
+      - {name: SERVICE_RATE_ID, type: NUMBER, fk: "SERVICE_RATE.ID"}
+      - {name: CONFORMANCE_STATUS, type: VARCHAR2, description: "UNDEFINED, NO_CONFORMANCE, WITH_CONFORMANCE"}
+      - {name: REMARKS, type: VARCHAR2, nullable: true}
+      - {name: ACTIVE, type: NUMBER, description: "1 = ativo, 0 = inativo"}
+      - {name: STATE, type: NUMBER}
+      - {name: CREATED_BY, type: NUMBER}
+      - {name: CREATION_DATE, type: TIMESTAMP}
+      - {name: ACTIVATED_BY, type: NUMBER}
+      - {name: ACTIVATION_DATE, type: TIMESTAMP}
+      - {name: UPDATED_BY, type: NUMBER, nullable: true}
+      - {name: UPDATE_DATE, type: TIMESTAMP, nullable: true}
+    relationships:
+      - "N:1 → SERVICE_RATE (SERVICE_RATE_ID)"

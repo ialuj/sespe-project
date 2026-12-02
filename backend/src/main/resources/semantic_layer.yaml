@@ -1,0 +1,215 @@
+# ─────────────────────────────────────────────────────────────
+# GLOSSÁRIO DE NEGÓCIO SESPE
+# Mapeia os termos que os utilizadores usam (PT) para entidades/colunas reais.
+# O agente injeta isto no system prompt para desambiguar pedidos.
+# ─────────────────────────────────────────────────────────────
+
+synonyms:
+  # ── PAGAMENTOS ─────────────────────────────────────────────
+  "pagamento": "PAYMENT"
+  "pagamentos": "PAYMENT"
+  "transação": "PAYMENT"
+  "transacao": "PAYMENT"
+  "recibo": "PAYMENT.RECEIPT_CODE"
+  "código de recibo": "PAYMENT.RECEIPT_CODE"
+  "codigo de recibo": "PAYMENT.RECEIPT_CODE"
+  "valor": "PAYMENT.AMOUNT"
+  "valor pago": "PAYMENT.AMOUNT"
+  "montante": "PAYMENT.AMOUNT"
+  "estado do pagamento": "PAYMENT.STATUS"
+  "status": "PAYMENT.STATUS"
+  "referência": "PAYMENT_REFERENCE"
+  "referencia": "PAYMENT_REFERENCE"
+  "referência de pagamento": "PAYMENT_REFERENCE"
+  "referencia de pagamento": "PAYMENT_REFERENCE"
+  "detalhe do pagamento": "PAYMENT_DETAIL"
+  "detalhes do pagamento": "PAYMENT_DETAIL"
+  "pagamento externo": "EXTERNAL_PAYMENT_REFERENCE"
+  "referência externa": "EXTERNAL_PAYMENT_REFERENCE"
+  "referencia externa": "EXTERNAL_PAYMENT_REFERENCE"
+  "pedido de pagamento": "PAYMENT_REQUEST_IMPORTED_DATA"
+  "pedidos importados": "PAYMENT_REQUEST_IMPORTED_DATA"
+  "beneficiário": "PAYMENT_REQUEST_IMPORTED_DATA.BENEFICIARY_NAME"
+  "beneficiario": "PAYMENT_REQUEST_IMPORTED_DATA.BENEFICIARY_NAME"
+  "pagador": "SERVICE_PAYER_IDENTIFICATION"
+  "identificação do pagador": "SERVICE_PAYER_IDENTIFICATION"
+  "identificacao do pagador": "SERVICE_PAYER_IDENTIFICATION"
+
+  # ── SERVIÇOS E TAXAS ──────────────────────────────────────
+  "serviço": "SERVICE"
+  "servico": "SERVICE"
+  "serviços": "SERVICE"
+  "servicos": "SERVICE"
+  "taxa": "SERVICE_RATE"
+  "taxas": "SERVICE_RATE"
+  "tarifa": "SERVICE_RATE"
+  "tarifas": "SERVICE_RATE"
+  "preço": "SERVICE_RATE.PRICE"
+  "preco": "SERVICE_RATE.PRICE"
+  "identificador do serviço": "SERVICE_IDENTIFIER"
+  "identificador do servico": "SERVICE_IDENTIFIER"
+  "configuração da taxa": "SERVICE_RATE_CONFIG"
+  "configuracao da taxa": "SERVICE_RATE_CONFIG"
+  "conformidade da taxa": "SERVICE_RATE_CONFORMANCE"
+  "conformidade": "SERVICE_RATE_CONFORMANCE.CONFORMANCE_STATUS"
+  "classificador económico": "RESOURCE_SOURCE_REVENUE_ECONOMIC_CLASSIFIER"
+  "classificador economico": "RESOURCE_SOURCE_REVENUE_ECONOMIC_CLASSIFIER"
+  "cer": "RESOURCE_SOURCE_REVENUE_ECONOMIC_CLASSIFIER.CER"
+  "fr": "RESOURCE_SOURCE_REVENUE_ECONOMIC_CLASSIFIER.FR"
+
+  # ── UTILIZADORES E SEGURANÇA ─────────────────────────────
+  "utilizador": "ACCESS_USER"
+  "utilizadores": "ACCESS_USER"
+  "user": "ACCESS_USER"
+  "conta": "ACCESS_USER"
+  "login": "ACCESS_USER.USERNAME"
+  "username": "ACCESS_USER.USERNAME"
+  "nome completo": "ACCESS_USER.FULLNAME"
+  "nome do utilizador": "ACCESS_USER.FULLNAME"
+  "email": "ACCESS_USER.EMAIL"
+  "nuit": "ACCESS_USER.NUIT"
+  "telefone": "ACCESS_USER.CELLPHONE"
+  "telemóvel": "ACCESS_USER.CELLPHONE"
+  "telemovel": "ACCESS_USER.CELLPHONE"
+  "perfil": "ACCESS_PROFILE"
+  "perfis": "ACCESS_PROFILE"
+  "role": "ACCESS_PROFILE"
+  "roles": "ACCESS_PROFILE"
+  "grupo": "ACCESS_PROFILE"
+  "permissão": "ACCESS_PERMISSION"
+  "permissao": "ACCESS_PERMISSION"
+  "permissões": "ACCESS_PERMISSION"
+  "permissoes": "ACCESS_PERMISSION"
+  "nível de acesso": "ACCESS_LEVEL"
+  "nivel de acesso": "ACCESS_LEVEL"
+  "níveis": "ACCESS_LEVEL"
+  "niveis": "ACCESS_LEVEL"
+
+  # ── ORGANIZAÇÃO ──────────────────────────────────────────
+  "unidade orgânica": "ORGANIC_UNIT"
+  "unidade organica": "ORGANIC_UNIT"
+  "unidades orgânicas": "ORGANIC_UNIT"
+  "unidades organicas": "ORGANIC_UNIT"
+  "setor": "ORGANIC_UNIT"
+  "setores": "ORGANIC_UNIT"
+  "departamento": "ORGANIC_UNIT"
+  "departamentos": "ORGANIC_UNIT"
+  "direção": "ORGANIC_UNIT"
+  "direcao": "ORGANIC_UNIT"
+  "funcionário": "EMPLOYEE"
+  "funcionario": "EMPLOYEE"
+  "funcionários": "EMPLOYEE"
+  "funcionarios": "EMPLOYEE"
+  "empregado": "EMPLOYEE"
+  "banco": "BANK_ENTITY"
+  "bancos": "BANK_ENTITY"
+  "entidade bancária": "BANK_ENTITY"
+  "entidade bancaria": "BANK_ENTITY"
+  "contacto": "SECTOR_CONTACT"
+  "contactos": "SECTOR_CONTACT"
+  "telefone do setor": "SECTOR_CONTACT.CONTACT"
+
+  # ── TERRITÓRIO ───────────────────────────────────────────
+  "território": "TERRITORIAL_CLASSIFIER"
+  "territorio": "TERRITORIAL_CLASSIFIER"
+  "província": "TERRITORIAL_CLASSIFIER"
+  "provincia": "TERRITORIAL_CLASSIFIER"
+  "distrito": "TERRITORIAL_CLASSIFIER"
+  "localidade": "TERRITORIAL_CLASSIFIER"
+  "classificador territorial": "TERRITORIAL_CLASSIFIER"
+
+  # ── DOMÍNIOS / SISTEMA ───────────────────────────────────
+  "domínio": "LOOKUP"
+  "dominio": "LOOKUP"
+  "lista de valores": "LOOKUP"
+  "enumerado": "LOOKUP"
+  "tipo": "LOOKUP.CLASS_TYPE"
+  "class_type": "LOOKUP.CLASS_TYPE"
+  "mensagem": "MESSAGE"
+  "mensagens": "MESSAGE"
+  "notificação": "MESSAGE"
+  "notificacao": "MESSAGE"
+  "notificações": "MESSAGE"
+  "logs": "LOGS_SCRIPTS"
+  "histórico de scripts": "LOGS_SCRIPTS"
+  "historico de scripts": "LOGS_SCRIPTS"
+  "auditoria": "LOGS_SCRIPTS"
+
+# ─────────────────────────────────────────────────────────────
+# BOOLEANOS SEMÂNTICOS (usados em filtros comuns)
+# ─────────────────────────────────────────────────────────────
+boolean_concepts:
+  # Convenção global: (ACTIVE, STATE) = (1,0) ativo; (0,1) inativo; (0,0) deletado; (1,1) bloqueado.
+  "ativo": "ACTIVE = 1 AND STATE = 0"
+  "activo": "ACTIVE = 1 AND STATE = 0"
+  "inativo": "ACTIVE = 0 AND STATE = 1"
+  "desativado": "ACTIVE = 0 AND STATE = 1"
+  "deletado": "ACTIVE = 0 AND STATE = 0"
+  "eliminado": "ACTIVE = 0 AND STATE = 0"
+  "bloqueado": "ACTIVE = 1 AND STATE = 1"
+  "habilitado": "ENABLED = 1"
+  "desabilitado": "ENABLED = 0"
+  "conta bloqueada": "ACCOUNT_NON_LOCKED = 0"
+  "conta desbloqueada": "ACCOUNT_NON_LOCKED = 1"
+  "expirado": "ACCOUNT_NON_EXPIRED = 0"
+  "válido": "ACCOUNT_NON_EXPIRED = 1"
+  "valido": "ACCOUNT_NON_EXPIRED = 1"
+  "pago": "PAYMENT_DETAIL.PAYMENT_STATE = 0"
+  "não pago": "PAYMENT_DETAIL.PAYMENT_STATE = 1"
+  "nao pago": "PAYMENT_DETAIL.PAYMENT_STATE = 1"
+
+# ─────────────────────────────────────────────────────────────
+# ESTADOS CONHECIDOS (para o agente saber os valores típicos)
+# ─────────────────────────────────────────────────────────────
+known_states:
+  PAYMENT.STATUS:
+    - PENDING
+    - PENDING_WAITING_FOR_REFERENCE
+    - NOT_PROCESSED
+    - PROCESSED
+    - AUTO_REVERSED
+    - REVERSED
+
+  PAYMENT_DETAIL.PAYMENT_STATE:
+    - "0"    # PAGO
+    - "1"    # NAO PAGO
+  PAYMENT_DETAIL.PAYMENT_STATE_DESCRIPTION:
+    - "PAGO quando PAYMENT_STATE = 0"
+    - "NAO PAGO quando PAYMENT_STATE = 1"
+
+  PAYMENT_REFERENCE.RESPONSE_CODE:
+    - "00"   # operacao realizada com sucesso
+  PAYMENT_REFERENCE.RESPONSE_DESCRIPTION:
+    - "operacao realizada com sucesso quando a referência foi gerada com sucesso"
+
+  PAYMENT_REQUEST_IMPORTED_DATA.PAYMENT_STATUS:
+    - PENDENTE
+    - CONCLUIDO
+    - FALHADO
+
+  SERVICE_RATE_CONFORMANCE.CONFORMANCE_STATUS:
+    - UNDEFINED
+    - NO_CONFORMANCE
+    - WITH_CONFORMANCE
+
+  ACCESS_USER.ENABLED:
+    - "1"    # habilitado
+    - "0"    # desabilitado
+  ACCESS_USER.ACCOUNT_NON_LOCKED:
+    - "1"    # desbloqueado
+    - "0"    # bloqueado
+
+  LOOKUP.ACTIVE:
+    - "Y"
+    - "N"
+
+# ─────────────────────────────────────────────────────────────
+# REGRA GLOBAL DE ESTADO (ACTIVE, STATE)
+# ─────────────────────────────────────────────────────────────
+state_convention:
+  description: "Convenção (ACTIVE, STATE) para todas as tabelas transacionais e de segurança."
+  mapping:
+    "(1,0)": "ativo"
+    "(0,1)": "inativo"
+    "(0,0)": "deletado/eliminado"
+    "(1,1)": "bloqueado"

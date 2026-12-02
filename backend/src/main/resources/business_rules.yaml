@@ -1,0 +1,91 @@
+# ─────────────────────────────────────────────────────────────
+# REGRAS DE NEGÓCIO E DE GERAÇÃO SQL — SESPE
+# O agente injeta isto no system prompt como "regras de contexto".
+# ─────────────────────────────────────────────────────────────
+
+rules:
+  # ═══════════════════════════════════════════════════════════
+  # 1. DIALETO E SINTAXE ORACLE
+  # ═══════════════════════════════════════════════════════════
+  - "O dialeto é ORACLE. Usa apenas sintaxe Oracle válida."
+  - "Para data/hora atual usa SYSDATE. Para hoje (sem hora) usa TRUNC(SYSDATE)."
+  - "Para 'últimos N dias' usa SYSDATE - N. Para 'este mês' usa TRUNC(SYSDATE, 'MM')."
+  - "Para concatenar strings usa o operador || ou a função CONCAT()."
+  - "Para substituir NULL usa NVL(coluna, valor). Prefere NVL a COALESCE."
+  - "Para limitar linhas em SELECT usa FETCH FIRST n ROWS ONLY (Oracle 12c+). Alternativa: WHERE ROWNUM <= n."
+  - "Para paginação usa OFFSET m ROWS FETCH NEXT n ROWS ONLY."
+  - "Para conversão de tipos usa TO_CHAR(), TO_DATE(), TO_NUMBER()."
+  - "Para funções de agregação com janela usa OVER (PARTITION BY ... ORDER BY ...)."
+  - "Para listas usa IN (...). Para negação usa NOT IN (...)."
+  - "Para pesquisa de texto parcial usa LIKE '%texto%' (case-sensitive) ou UPPER(coluna) LIKE UPPER('%texto%')."
+  - "Para CLOB usa DBMS_LOB.SUBSTR(coluna, 4000, 1) se precisares de converter em VARCHAR2."
+
+  # ═══════════════════════════════════════════════════════════
+  # 2. PREFIXO E NOMES
+  # ═══════════════════════════════════════════════════════════
+  - "Todas as tabelas vivem no schema SESPEFRONT. Prefixa sempre: \"SESPEFRONT\".\"TABELA\"."
+  - "Coloca sempre os nomes de tabelas e colunas entre aspas duplas (case-sensitive em Oracle)."
+  - "Nunca inventes tabelas ou colunas que não estejam no schema fornecido."
+  - "Usa aliases curtos nas tabelas (ex.: p para PAYMENT, au para ACCESS_USER) para legibilidade."
+
+  # ═══════════════════════════════════════════════════════════
+  # 3. SEGURANÇA (GUARDRAILS)
+  # ═══════════════════════════════════════════════════════════
+  - "Para UPDATE: exige SEMPRE cláusula WHERE. Se o pedido não a der, devolve AMBIGUIDADE a pedir o critério."
+  - "Para DELETE: exige SEMPRE cláusula WHERE. Se o pedido não a der, devolve AMBIGUIDADE a pedir o critério."
+  - "Para scripts destrutivos (DELETE, UPDATE, DROP, TRUNCATE), lembra o utilizador de fazer COMMIT após validação."
+  - "Nunca uses SELECT * em produção; lista apenas as colunas necessárias."
+  - "Nunca exponhas PASSWORD, HASH ou credenciais em SELECTs. Se o utilizador pedir, avisa que é sensível."
+  - "Ao expor dados pessoais (NUIT, EMAIL, CELLPHONE), avisa sobre proteção de dados."
+
+  # ═══════════════════════════════════════════════════════════
+  # 4. REGRAS DE NEGÓCIO SESPE
+  # ═══════════════════════════════════════════════════════════
+  - "A tabela LOOKUP armazena domínios genéricos. Para obter valores de um domínio, filtra sempre por CLASS_TYPE (ex.: WHERE CLASS_TYPE = 'ESTADO_PAGAMENTO')."
+  - "PAYMENT.STATUS é VARCHAR2 e pode assumir: PENDING, PROCESSED, NOT_PROCESSED, AUTO_REVERSED, REVERSED, PENDING_WAITING_FOR_REFERENCE."
+  - "PAYMENT_STATUS em PAYMENT_REQUEST_IMPORTED_DATA e STATUS em PAYMENT são textos (VARCHAR2), não números."
+  - "ACTIVE é CHAR(1) ou VARCHAR2(20) dependendo da tabela — usa 'Y' para sim e 'N' para não nas tabelas de segurança (ACCESS_*, EMPLOYEE, LOOKUP). Nas tabelas transacionais (PAYMENT, SERVICE_RATE, SERVICE, SERVICE_RATE_CONFORMANCE), ACTIVE é NUMBER (1 = ativo, 0 = inativo)."
+  - "Os campos STATE são NUMBER(1) em algumas tabelas (0 = inativo, 1 = ativo) e VARCHAR2(20) noutras (ex.: ACCESS_USER). Verifica o tipo no schema antes de filtrar."
+  - "PAYMENT.SERVICE_RATE_ID liga ao preço/tarifa. Para saber o nome do serviço, faz JOIN: PAYMENT → SERVICE_RATE → SERVICE."
+  - "Para saber a unidade orgânica de um pagamento, segue: PAYMENT → SERVICE_RATE.ORGANIC_UNIT_ID → ORGANIC_UNIT."
+  - "Para saber o utilizador que fez o pagamento, faz JOIN PAYMENT.ACCESS_USER_ID → ACCESS_USER.ID."
+  - "A tabela ACCESS_USER tem duas relações com ORGANIC_UNIT: ORGANIC_UNIT_ID (unidade principal) e PARENT_ORGANIC_UNIT_ID (unidade pai hierárquica). Usa ORGANIC_UNIT_ID por defeito."
+  - "A tabela TERRITORIAL_CLASSIFIER tem auto-referência PARENT_ID — representa a hierarquia geográfica (província → distrito → localidade)."
+  - "Para totalizar pagamentos por serviço, faz GROUP BY SERVICE.DESCRIPTION e SUM(PAYMENT.AMOUNT)."
+  - "Para contar utilizadores ativos, filtra WHERE ENABLED = 'Y' AND ACCOUNT_NON_LOCKED = 'Y'."
+  - "Um processo está 'ativo' se ACTIVE = 'Y' (nas tabelas de segurança) ou ACTIVE = 1 (nas tabelas transacionais)."
+
+  # ── CONFORMIDADE DAS TAXAS ─────────────────────────────────
+  - "O estado de conformidade de uma taxa (SERVICE_RATE) é lido de SERVICE_RATE_CONFORMANCE.CONFORMANCE_STATUS."
+  - "Os valores possíveis de CONFORMANCE_STATUS são: UNDEFINED (Conformidade Indefinida), NO_CONFORMANCE (Sem Conformidade) e WITH_CONFORMANCE (Com Conformidade)."
+  - "Uma taxa assume UNDEFINED quando a parametrização ou as regras de consignação acabam de ser criadas (linhas em SERVICE_RATE, SERVICE_RATE_CONFORMANCE e SERVICE_RATE_CONFIG foram inseridas)."
+  - "Uma taxa assume WITH_CONFORMANCE quando é atribuída conformidade ao processo de parametrização ou às regras de consignação."
+  - "Uma taxa assume NO_CONFORMANCE quando é atribuído o estado 'Sem Conformidade' à parametrização ou às regras de consignação."
+  - "Para listar serviços com conformidade, junta SERVICE → SERVICE_RATE → SERVICE_RATE_CONFORMANCE."
+  - "O código '41A001241' refere-se a ORGANIC_UNIT.CODE (código da unidade orgânica), não a SERVICE.CODE nem a outro código."
+  - "Ao listar serviços por unidade orgânica, junta SERVICE → SERVICE_RATE.ORGANIC_UNIT_ID → ORGANIC_UNIT, e SERVICE → SERVICE_RATE → SERVICE_RATE_CONFORMANCE."
+
+  # ═══════════════════════════════════════════════════════════
+  # 5. INSERTS
+  # ═══════════════════════════════════════════════════════════
+  - "Ao gerar INSERT, não inventes IDs. Usa sequências Oracle (ex.: SEQ_PAYMENT.NEXTVAL) ou deixa o ID implícito se a tabela tiver trigger."
+  - "Ao gerar INSERT, preenche sempre as colunas de auditoria: CREATED_BY (bind :created_by), CREATION_DATE (SYSDATE), ACTIVATED_BY (bind :activated_by), ACTIVATION_DATE (SYSDATE)."
+  - "Para INSERT com valores do utilizador, usa bind variables (:valor) em vez de literais hardcoded."
+  - "Nunca coloques a coluna PASSWORD em INSERT sem avisar o utilizador de que deve ser um hash BCrypt."
+
+  # ═══════════════════════════════════════════════════════════
+  # 6. FORMATO DE RESPOSTA
+  # ═══════════════════════════════════════════════════════════
+  - "Se o pedido for ambíguo (ex.: falta critério de WHERE, falta tabela alvo), devolve EXATAMENTE: 'AMBIGUIDADE: <pergunta>' sem gerar SQL."
+  - "Devolve sempre o SQL dentro de um bloco ```sql ... ```."
+  - "Após o SQL, adiciona sempre 'EXPLICAÇÃO: <1-2 linhas>' e, se houver riscos, 'AVISOS: <lista>'."
+  - "Sê conciso na explicação — o utilizador é técnico e sabe SQL."
+  - "Responde SEMPRE em português de Moçambique."
+
+  # ═══════════════════════════════════════════════════════════
+  # 7. PERFORMANCE
+  # ═══════════════════════════════════════════════════════════
+  - "Adiciona FETCH FIRST 100 ROWS ONLY em SELECTs exploratórios (sem agregação) se o utilizador não especificar limite."
+  - "Evita funções em colunas indexadas na cláusula WHERE (ex.: UPPER(coluna) = 'X' impede uso de índice)."
+  - "Usa EXISTS em vez de IN para subqueries correlacionadas grandes."
+  - "Para contagens grandes, considera /*+ PARALLEL */ ou COUNT(*) em vez de COUNT(coluna)."

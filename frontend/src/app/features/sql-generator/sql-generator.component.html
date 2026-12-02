@@ -1,0 +1,98 @@
+<div class="container">
+  <header class="hero">
+    <h1>🛡️ SESPE SQL Agent</h1>
+    <p class="subtitle">
+      Gera scripts Oracle a partir de linguagem natural —
+      <span class="badge" *ngIf="schema()">
+        {{ schema()!.totalTables }} tabelas • {{ schema()!.dialect }}
+      </span>
+    </p>
+  </header>
+
+  <!-- ── Input ─────────────────────────────────────────── -->
+  <section class="input-card">
+    <label for="question">O que pretendes gerar?</label>
+    <textarea
+      id="question"
+      [(ngModel)]="question"
+      (keydown)="onKeydown($event)"
+      placeholder="Ex.: Lista os pagamentos do mês atual acima de 10.000 MZN..."
+      rows="4"
+      [disabled]="loading()"
+    ></textarea>
+
+    <div class="actions">
+      <button
+        class="btn btn-primary"
+        (click)="generate()"
+        [disabled]="loading() || !question.trim()"
+      >
+        <span *ngIf="!loading()">⚡ Gerar SQL <small>(Ctrl+Enter)</small></span>
+        <span *ngIf="loading()" class="spinner">⏳ A gerar…</span>
+      </button>
+      <button class="btn btn-ghost" (click)="clear()" [disabled]="loading()">
+        Limpar
+      </button>
+    </div>
+
+    <div class="examples">
+      <span class="label">Exemplos:</span>
+      <button
+        *ngFor="let q of exampleQuestions"
+        class="chip"
+        (click)="useExample(q)"
+        [disabled]="loading()"
+      >
+        {{ q }}
+      </button>
+    </div>
+  </section>
+
+  <!-- ── Erro global ───────────────────────────────────── -->
+  <div *ngIf="error()" class="alert alert-error">🛑 {{ error() }}</div>
+
+  <!-- ── Ambiguidade ───────────────────────────────────── -->
+  <div *ngIf="result()?.intent === 'AMBIGUOUS'" class="alert alert-warning">
+    ❓ <strong>Preciso de esclarecimento:</strong>
+    {{ result()!.ambiguityQuestion }}
+  </div>
+
+  <!-- ── Resultado ─────────────────────────────────────── -->
+  <section *ngIf="result()?.sql" class="result-card">
+    <div class="result-header">
+      <div class="meta">
+        <span class="pill pill-intent">{{ result()!.intent }}</span>
+        <span class="pill" *ngIf="result()!.attempts > 1">
+          {{ result()!.attempts }} tentativas
+        </span>
+        <span class="pill pill-ok" *ngIf="result()!.ok">✓ validado</span>
+      </div>
+      <button class="btn btn-copy" (click)="copySql()">
+        {{ copied() ? "✓ Copiado" : "📋 Copiar" }}
+      </button>
+    </div>
+
+    <pre class="code"><code>{{ result()!.sql }}</code></pre>
+
+    <div *ngIf="result()!.explanation" class="explanation">
+      <h3>📖 Explicação</h3>
+      <p>{{ result()!.explanation }}</p>
+    </div>
+
+    <div *ngIf="result()!.warnings.length" class="warnings">
+      <h3>⚠️ Avisos</h3>
+      <ul>
+        <li *ngFor="let w of result()!.warnings">{{ w }}</li>
+      </ul>
+    </div>
+
+    <div *ngIf="result()!.tablesUsed.length" class="tables">
+      <h3>📊 Tabelas usadas</h3>
+      <div class="chips">
+        <span *ngFor="let t of result()!.tablesUsed" class="chip chip-table">
+          {{ t }}
+        </span>
+      </div>
+    </div>
+  </section>
+</div>

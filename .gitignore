@@ -1,0 +1,20 @@
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/node/
+
+# Maven / Java
+backend/target/
+backend/*.jar
+
+# Dev local
+*.log
+.env
+.vscode/
+.idea/
+*.iml
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
